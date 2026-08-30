@@ -140,6 +140,7 @@ def configure_pinned_tool_environment() -> None:
         path = identity.get("path") if isinstance(identity, dict) else None
         if not isinstance(path, str) or not path:
             raise GateError(f"ECP5 toolchain lock has no {name} path")
+        path = str(Path(path).expanduser())
         directories.append(str(Path(path).parent))
     os.environ["PATH"] = os.pathsep.join(
         [*directories, os.environ.get("PATH", "")]
