@@ -1,0 +1,14 @@
+/archive/
+/build/
+/obj_dir/
+/input.txt
+/model_trained*.mgw
+/training_stream.bin
+__pycache__/
+*.py[cod]
+.DS_Store
+.idea/
+.vscode/
+*~
+*.swp
+/reviews/

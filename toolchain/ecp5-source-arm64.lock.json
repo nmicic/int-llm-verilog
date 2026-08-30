@@ -1,0 +1,84 @@
+{
+  "build": {
+    "architecture": "ecp5",
+    "build_type": "Release",
+    "cmake": "4.2.3",
+    "compiler": "AppleClang 21.0.0.21000101",
+    "devices": [
+      "85k"
+    ],
+    "gui": false,
+    "install_prefix": "~/tools/nextpnr-ecp5-0.11.1-prjtrellis-1.4_9",
+    "python_bindings": false
+  },
+  "platform": {
+    "machine": "arm64",
+    "system": "Darwin"
+  },
+  "profile": "source-macos-arm64-ecp5-nextpnr-0.11.1-prjtrellis-1.4_9",
+  "schema": "int-llm-verilog/toolchain-lock/v1",
+  "source": {
+    "nextpnr": {
+      "archive_sha256": "2af682d94abf3f3e116f2fad36dc7db314fa93bfbb185e63619f2ec4f5fe40dc",
+      "archive_url": "https://github.com/YosysHQ/nextpnr/archive/refs/tags/nextpnr-0.11.1.tar.gz",
+      "tag": "nextpnr-0.11.1"
+    },
+    "prjtrellis": {
+      "database_devices_json_sha256": "9da29a70ea04034fe3d6dd95e20ae6819e23c36304e20bf95958784159888c49",
+      "package": "prjtrellis@1.4_9",
+      "prefix": "/opt/homebrew/Cellar/prjtrellis/1.4_9",
+      "provider": "homebrew",
+      "pytrellis_sha256": "1326b2497376faa6e2aee26b679b6cecd3115397e78110ee1b28d0432e0496cd"
+    }
+  },
+  "tools": {
+    "cc": {
+      "binary_sha256": "179301dcb41ea78accc3fa0048a7e6f6710d891945a751a34addd622020c1818",
+      "package": null,
+      "path": "/usr/bin/cc",
+      "provider": null,
+      "version": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.5.0\nThread model: posix\nInstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
+      "version_status": "reported"
+    },
+    "ecppack": {
+      "binary_sha256": "ebcf099ddb4d8063bc1f36b197920648baf58a2507e58ebb0312b55be10622f5",
+      "package": "prjtrellis@1.4_9",
+      "path": "/opt/homebrew/Cellar/prjtrellis/1.4_9/bin/ecppack",
+      "provider": "homebrew",
+      "version": "Project Trellis ecppack Version 1.4",
+      "version_status": "reported"
+    },
+    "nextpnr-ecp5": {
+      "binary_sha256": "f28b6cb70e9f6ba95f52f9bf234ca0e534ebf229904c29aa26649565d5518f94",
+      "package": "nextpnr-ecp5@0.11.1+prjtrellis-1.4_9",
+      "path": "~/tools/nextpnr-ecp5-0.11.1-prjtrellis-1.4_9/bin/nextpnr-ecp5",
+      "provider": "source-build",
+      "version": "\"nextpnr-ecp5\" -- Next Generation Place and Route (Version nextpnr-0.11.1)",
+      "version_status": "reported"
+    },
+    "python3": {
+      "binary_sha256": "87d4df53fd91304be5bac391fb204643c36b7df2023c04a0953bcbc7d4fdf634",
+      "package": "python@3.14@3.14.7",
+      "path": "/opt/homebrew/Cellar/python@3.14/3.14.7/Frameworks/Python.framework/Versions/3.14/bin/python3.14",
+      "provider": "homebrew",
+      "version": "Python 3.14.7",
+      "version_status": "reported"
+    },
+    "verilator": {
+      "binary_sha256": "fb2cc573b1055cf096c90e1efc9966fe56bdb4b265c83590cf2a49f7a0defcdf",
+      "package": "verilator@5.050",
+      "path": "/opt/homebrew/Cellar/verilator/5.050/bin/verilator",
+      "provider": "homebrew",
+      "version": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260701",
+      "version_status": "reported"
+    },
+    "yosys": {
+      "binary_sha256": "f59e100c4df830cf7898bc69da624225f15c25e09b1c5747c9b510a15a7a69f5",
+      "package": "yosys@0.68",
+      "path": "/opt/homebrew/Cellar/yosys/0.68/bin/yosys",
+      "provider": "homebrew",
+      "version": "Yosys 0.68+post (git sha1 c12172fbae8af5e20f6fb52e3d4e92d56ed587b6, Release, AppleClang clang++ 21.0.0.21000101)",
+      "version_status": "reported"
+    }
+  }
+}

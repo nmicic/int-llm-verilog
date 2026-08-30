@@ -1,0 +1,26 @@
+* text=auto
+
+*.md text eol=lf
+*.txt text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+reference/training/results/state_ladder.csv binary
+*.yml text eol=lf
+*.v text eol=lf
+*.sv text eol=lf
+*.vh text eol=lf
+*.pcf text eol=lf
+*.lpf text eol=lf
+*.sdc text eol=lf
+Makefile text eol=lf
+
+*.mgw binary
+*.mgwi binary
+*.bin binary
+*.bit binary
+*.asc binary
+*.config binary
+*.vcd binary
+*.fst binary

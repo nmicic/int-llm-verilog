@@ -1,0 +1,52 @@
+{
+  "profile": "homebrew-macos-arm64-ice40-2026-08-26",
+  "schema": "int-llm-verilog/toolchain-lock/v1",
+  "platform": {
+    "machine": "arm64",
+    "system": "Darwin"
+  },
+  "tools": {
+    "python3": {
+      "binary_sha256": "87d4df53fd91304be5bac391fb204643c36b7df2023c04a0953bcbc7d4fdf634",
+      "package": "python@3.14@3.14.7",
+      "provider": "homebrew",
+      "version": "Python 3.14.7",
+      "version_status": "reported"
+    },
+    "icepack": {
+      "binary_sha256": "81d7f5cbb8d59c0f4b5bc3b4121dc1f42f43a2b79e0452d531420c8de832d7b4",
+      "package": "icestorm@1.1",
+      "provider": "homebrew",
+      "version": null,
+      "version_status": "unsupported"
+    },
+    "iceprog": {
+      "binary_sha256": "9f22627da824bc385a33d78101f403872e19a5183c9d8332d9a44fa88d159613",
+      "package": "icestorm@1.1",
+      "provider": "homebrew",
+      "version": null,
+      "version_status": "unsupported"
+    },
+    "nextpnr-ice40": {
+      "binary_sha256": "c3df2ed2fb9be697db09e3bb5332ce2474b5437bde79e8edf9397c213048722e",
+      "package": "nextpnr-ice40@0.11.1_1",
+      "provider": "homebrew",
+      "version": "\"nextpnr-ice40\" -- Next Generation Place and Route (Version )",
+      "version_status": "unreported"
+    },
+    "verilator": {
+      "binary_sha256": "fb2cc573b1055cf096c90e1efc9966fe56bdb4b265c83590cf2a49f7a0defcdf",
+      "package": "verilator@5.050",
+      "provider": "homebrew",
+      "version": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260701",
+      "version_status": "reported"
+    },
+    "yosys": {
+      "binary_sha256": "f59e100c4df830cf7898bc69da624225f15c25e09b1c5747c9b510a15a7a69f5",
+      "package": "yosys@0.68",
+      "provider": "homebrew",
+      "version": "Yosys 0.68+post (git sha1 c12172fbae8af5e20f6fb52e3d4e92d56ed587b6, Release, AppleClang clang++ 21.0.0.21000101)",
+      "version_status": "reported"
+    }
+  }
+}

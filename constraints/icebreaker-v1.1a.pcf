@@ -1,0 +1,10 @@
+# iCEBreaker v1.1a: iCE40UP5K-SG48
+# Pin names follow the Project IceStorm iCEBreaker example.
+set_frequency clk_12mhz 12
+set_io clk_12mhz 35
+set_io reset_n 10
+set_io uart_rx 6
+set_io uart_tx 9
+# Onboard status LEDs are active-low.
+set_io led_red_n 11
+set_io led_green_n 37

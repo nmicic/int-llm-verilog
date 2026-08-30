@@ -1,0 +1,25 @@
+# DEVELOPMENT-ONLY synthetic LFE5U-85F/CABGA381 constraints.
+#
+# These six package-valid sites make synthesis/P&R/packing measurable without
+# implying an owned board, electrical validation, or a programming method.
+# The sites coincide with a documented ULX3S subset only as a source of known-
+# valid CABGA381 pins; this file is not an ULX3S board constraint or claim.
+
+LOCATE COMP "clk_25mhz" SITE "G2";
+IOBUF PORT "clk_25mhz" PULLMODE=NONE IO_TYPE=LVCMOS33;
+FREQUENCY PORT "clk_25mhz" 25 MHZ;
+
+LOCATE COMP "reset_n" SITE "D6";
+IOBUF PORT "reset_n" PULLMODE=UP IO_TYPE=LVCMOS33;
+
+LOCATE COMP "uart_rx" SITE "M1";
+IOBUF PORT "uart_rx" PULLMODE=UP IO_TYPE=LVCMOS33;
+
+LOCATE COMP "uart_tx" SITE "L4";
+IOBUF PORT "uart_tx" PULLMODE=UP IO_TYPE=LVCMOS33 DRIVE=4;
+
+LOCATE COMP "status_busy" SITE "B2";
+IOBUF PORT "status_busy" PULLMODE=NONE IO_TYPE=LVCMOS33 DRIVE=4;
+
+LOCATE COMP "status_error" SITE "C2";
+IOBUF PORT "status_error" PULLMODE=NONE IO_TYPE=LVCMOS33 DRIVE=4;

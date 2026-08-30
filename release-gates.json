@@ -1,0 +1,1375 @@
+{
+  "schema": "int-llm-verilog/release-gates/v1",
+  "evidence_schema": "int-llm-verilog/evidence/v1",
+  "evidence_directory": "build/evidence",
+  "leaf_gates": {
+    "bootstrap": {
+      "producer": "tools/evidence.py",
+      "required_inputs": [
+        "MANIFEST.sha256",
+        "release-gates.json",
+        "tools/bootstrap_check.py",
+        "tools/evidence.py",
+        "tools/make_fixtures.py"
+      ],
+      "required_outputs": [
+        "build/evidence/bootstrap.log"
+      ],
+      "required_tools": [
+        "python3"
+      ],
+      "requires_toolchain_lock": false
+    },
+    "lint": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "rtl/ice40/uart_rx_8n1.sv",
+        "rtl/ice40/uart_tx_8n1.sv",
+        "rtl/memory/rv_mem16_model.sv",
+        "sim/core_top.sv",
+        "sim/uart_phy_top.sv",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/lint.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-primitives": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "reference/vectors.txt",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/integer_primitives.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "sim/primitives_tb.cpp",
+        "sim/primitives_top.sv",
+        "tests/vectors/integer_ops.txt",
+        "tests/vectors/packed_mul.txt",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-primitives.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-loader": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "model/uniform-f12.mgwi",
+        "release-gates.json",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "rtl/ice40/uart_rx_8n1.sv",
+        "rtl/ice40/uart_tx_8n1.sv",
+        "rtl/memory/rv_mem16_model.sv",
+        "sim/loader_stage_top.sv",
+        "sim/loader_tb.cpp",
+        "sim/transport_tb.cpp",
+        "sim/uart_phy_top.sv",
+        "sim/uart_tb.cpp",
+        "tests/fixtures/uniform-f12-corrupt.mgwi",
+        "tests/fixtures/uniform-f12-malformed.mgwi",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-loader.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-trace": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "expected_output.txt",
+        "model/uniform-f12.mgwi",
+        "reference/trace.txt",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/memory/rv_mem16_model.sv",
+        "sim/scheduler_tb.cpp",
+        "sim/scheduler_top.sv",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-trace.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-positive": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "expected_output.txt",
+        "model/uniform-f12.mgwi",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "rtl/memory/rv_mem16_model.sv",
+        "sim/transport_core_tb.cpp",
+        "sim/transport_core_top.sv",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-positive.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-negative": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "reference/expected_corrupt_output.txt",
+        "reference/expected_malformed_output.txt",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "rtl/memory/rv_mem16_model.sv",
+        "sim/transport_core_tb.cpp",
+        "sim/transport_core_top.sv",
+        "tests/fixtures/uniform-f12-corrupt.mgwi",
+        "tests/fixtures/uniform-f12-malformed.mgwi",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-negative.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "synth-ice40": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/icebreaker_top.sv",
+        "rtl/ice40/reset_synchronizer.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "rtl/ice40/spram16_adapter.sv",
+        "rtl/ice40/uart_rx_8n1.sv",
+        "rtl/ice40/uart_tx_8n1.sv",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/synth-ice40.log",
+        "build/phase1a/synth/design.json",
+        "build/phase1a/synth/yosys.log"
+      ],
+      "required_tools": [
+        "yosys"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "fit-probe-ice40": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "constraints/icebreaker-v1.1a.pcf",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/ice40/fit_probe_top.sv",
+        "rtl/ice40/reset_synchronizer.sv",
+        "rtl/ice40/spram16_adapter.sv",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/fit-probe-ice40.log",
+        "build/phase1a/fit-probe/design.json",
+        "build/phase1a/fit-probe/design.asc",
+        "build/phase1a/fit-probe/report.json",
+        "build/phase1a/fit-probe/yosys.log",
+        "build/phase1a/fit-probe/nextpnr.log"
+      ],
+      "required_tools": [
+        "yosys",
+        "nextpnr-ice40"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "nextpnr-ice40",
+        "required_flags": [
+          "--up5k"
+        ],
+        "required_options": {
+          "--freq": "12",
+          "--package": "sg48",
+          "--pcf": "constraints/icebreaker-v1.1a.pcf",
+          "--seed": "1"
+        },
+        "forbidden_options": [
+          "--ignore-loops",
+          "--timing-allow-fail"
+        ]
+      }
+    },
+    "pnr-ice40": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "constraints/icebreaker-v1.1a.pcf",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/icebreaker_top.sv",
+        "rtl/ice40/reset_synchronizer.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "rtl/ice40/spram16_adapter.sv",
+        "rtl/ice40/uart_rx_8n1.sv",
+        "rtl/ice40/uart_tx_8n1.sv",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/pnr-ice40.log",
+        "build/phase1a/pnr/design.json",
+        "build/phase1a/pnr/design.asc",
+        "build/phase1a/pnr/report.json",
+        "build/phase1a/pnr/yosys.log",
+        "build/phase1a/pnr/nextpnr.log"
+      ],
+      "required_tools": [
+        "yosys",
+        "nextpnr-ice40"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "nextpnr-ice40",
+        "required_flags": [
+          "--up5k"
+        ],
+        "required_options": {
+          "--freq": "12",
+          "--package": "sg48",
+          "--pcf": "constraints/icebreaker-v1.1a.pcf",
+          "--seed": "1"
+        },
+        "forbidden_options": [
+          "--ignore-loops",
+          "--timing-allow-fail"
+        ]
+      }
+    },
+    "bitstream-ice40": {
+      "producer": "tools/phase1a_gate.py",
+      "required_inputs": [
+        "constraints/icebreaker-v1.1a.pcf",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/icebreaker_top.sv",
+        "rtl/ice40/reset_synchronizer.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "rtl/ice40/spram16_adapter.sv",
+        "rtl/ice40/uart_rx_8n1.sv",
+        "rtl/ice40/uart_tx_8n1.sv",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase1a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/bitstream-ice40.log",
+        "build/phase1a/bitstream/primary/design.json",
+        "build/phase1a/bitstream/primary/design.asc",
+        "build/phase1a/bitstream/primary/report.json",
+        "build/phase1a/bitstream/primary/yosys.log",
+        "build/phase1a/bitstream/primary/nextpnr.log",
+        "build/phase1a/bitstream/primary/design.bin",
+        "build/phase1a/bitstream/repro/design.json",
+        "build/phase1a/bitstream/repro/design.asc",
+        "build/phase1a/bitstream/repro/report.json",
+        "build/phase1a/bitstream/repro/yosys.log",
+        "build/phase1a/bitstream/repro/nextpnr.log",
+        "build/phase1a/bitstream/repro/design.bin"
+      ],
+      "required_tools": [
+        "yosys",
+        "nextpnr-ice40",
+        "icepack"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "nextpnr-ice40",
+        "count": 2,
+        "required_flags": [
+          "--up5k"
+        ],
+        "required_options": {
+          "--freq": "12",
+          "--package": "sg48",
+          "--pcf": "constraints/icebreaker-v1.1a.pcf",
+          "--seed": "1"
+        },
+        "forbidden_options": [
+          "--ignore-loops",
+          "--timing-allow-fail"
+        ]
+      }
+    },
+    "hw-positive-ice40": {
+      "producer": "tools/hw_gate.py",
+      "required_inputs": [
+        "build/phase1a/bitstream/primary/design.bin",
+        "docs/hardware/icebreaker-evidence.md",
+        "expected_output.txt",
+        "model/uniform-f12.mgwi",
+        "release-gates.json",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/hw_gate.py",
+        "tools/toolchain_doctor.py",
+        "tools/uart_host.py"
+      ],
+      "required_outputs": [
+        "build/evidence/hw-positive-ice40.log",
+        "build/hardware/hw-positive-ice40/board-identity.json",
+        "build/hardware/hw-positive-ice40/positive-result.bin"
+      ],
+      "required_tools": [
+        "iceprog",
+        "python3"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "iceprog",
+        "count": 1,
+        "required_flags": [
+          "-S"
+        ],
+        "required_options": {
+          "-I": "A"
+        }
+      }
+    },
+    "hw-negative-ice40": {
+      "producer": "tools/hw_gate.py",
+      "required_inputs": [
+        "build/phase1a/bitstream/primary/design.bin",
+        "docs/hardware/icebreaker-evidence.md",
+        "reference/expected_corrupt_output.txt",
+        "release-gates.json",
+        "tests/fixtures/uniform-f12-corrupt.mgwi",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/hw_gate.py",
+        "tools/toolchain_doctor.py",
+        "tools/uart_host.py"
+      ],
+      "required_outputs": [
+        "build/evidence/hw-negative-ice40.log",
+        "build/hardware/hw-negative-ice40/board-identity.json",
+        "build/hardware/hw-negative-ice40/negative-result.bin"
+      ],
+      "required_tools": [
+        "iceprog",
+        "python3"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "iceprog",
+        "count": 1,
+        "required_flags": [
+          "-S"
+        ],
+        "required_options": {
+          "-I": "A"
+        }
+      }
+    },
+    "hw-malformed-ice40": {
+      "producer": "tools/hw_gate.py",
+      "required_inputs": [
+        "build/phase1a/bitstream/primary/design.bin",
+        "docs/hardware/icebreaker-evidence.md",
+        "reference/expected_malformed_output.txt",
+        "release-gates.json",
+        "tests/fixtures/uniform-f12-malformed.mgwi",
+        "toolchain/ice40-homebrew-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/hw_gate.py",
+        "tools/toolchain_doctor.py",
+        "tools/uart_host.py"
+      ],
+      "required_outputs": [
+        "build/evidence/hw-malformed-ice40.log",
+        "build/hardware/hw-malformed-ice40/board-identity.json",
+        "build/hardware/hw-malformed-ice40/malformed-result.bin"
+      ],
+      "required_tools": [
+        "iceprog",
+        "python3"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "iceprog",
+        "count": 1,
+        "required_flags": [
+          "-S"
+        ],
+        "required_options": {
+          "-I": "A"
+        }
+      }
+    },
+    "train-num-ecp5": {
+      "producer": "tools/phase2b_gate.py",
+      "required_inputs": [
+        "SPEC.md",
+        "docs/architecture/phase2b-training-simulation.md",
+        "input.txt",
+        "reference/fp_math.h",
+        "reference/phase2b_config_c_oracle.json",
+        "reference/training/src/train_state.h",
+        "release-gates.json",
+        "rtl/training/training_core.sv",
+        "rtl/training/training_dataset_frontend.sv",
+        "rtl/training/training_math_pkg.sv",
+        "sim/training_dataset_tb.cpp",
+        "sim/training_dataset_top.sv",
+        "sim/training_math_tb.cpp",
+        "sim/training_math_top.sv",
+        "sim/training_tb.cpp",
+        "tests/oracle/gen_training_math.c",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/check_training_trace.py",
+        "tools/evidence.py",
+        "tools/phase2b_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/train-num-ecp5.log",
+        "build/phase2b/train-num-ecp5/stop1-deterministic.tsv",
+        "build/phase2b/train-num-ecp5/stop1-randomized.tsv",
+        "build/phase2b/train-num-ecp5/stop32-deterministic.tsv",
+        "build/phase2b/train-num-ecp5/stop32-randomized.tsv",
+        "build/phase2b/train-num-ecp5/training-math-vectors.txt"
+      ],
+      "required_tools": [
+        "cc",
+        "python3",
+        "verilator"
+      ],
+      "command_policy": {
+        "executable": "verilator",
+        "count": 6,
+        "required_flags": [
+          "--timing"
+        ]
+      },
+      "requires_toolchain_lock": true
+    },
+    "train-fit-lint-ecp5": {
+      "producer": "tools/phase2b_fit_gate.py",
+      "required_inputs": [
+        "README.md",
+        "SPEC.md",
+        "docs/architecture/phase2b-fit-memory-plan.md",
+        "docs/architecture/phase2b-training-simulation.md",
+        "reference/phase2b_config_c_oracle.json",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/integer_primitives.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/ecp5/ecp5_reset_synchronizer.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/training/training_fit_adam.sv",
+        "rtl/training/training_fit_backward.sv",
+        "rtl/training/training_fit_core.sv",
+        "rtl/training/training_fit_dataset_frontend.sv",
+        "rtl/training/training_fit_forward.sv",
+        "rtl/training/training_fit_memory.sv",
+        "rtl/training/training_fit_top.sv",
+        "rtl/training/training_math_pkg.sv",
+        "rtl/training/training_signed_divider.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2b_fit_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/train-fit-lint-ecp5.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "verilator",
+        "count": 1,
+        "required_flags": [
+          "--timing"
+        ]
+      }
+    },
+    "train-fit-sim-ecp5": {
+      "producer": "tools/phase2b_fit_gate.py",
+      "required_inputs": [
+        "README.md",
+        "SPEC.md",
+        "docs/architecture/phase2b-fit-memory-plan.md",
+        "docs/architecture/phase2b-training-simulation.md",
+        "input.txt",
+        "reference/phase2b_config_c_oracle.json",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/integer_primitives.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/training/training_fit_adam.sv",
+        "rtl/training/training_fit_backward.sv",
+        "rtl/training/training_fit_core.sv",
+        "rtl/training/training_fit_dataset_frontend.sv",
+        "rtl/training/training_fit_forward.sv",
+        "rtl/training/training_fit_memory.sv",
+        "rtl/training/training_math_pkg.sv",
+        "rtl/training/training_signed_divider.sv",
+        "sim/training_fit_tb.cpp",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/check_training_trace.py",
+        "tools/evidence.py",
+        "tools/phase2b_fit_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/train-fit-sim-ecp5.log",
+        "build/phase2b-fit/train-fit-sim-ecp5/stop1-deterministic.tsv",
+        "build/phase2b-fit/train-fit-sim-ecp5/stop1-randomized.tsv",
+        "build/phase2b-fit/train-fit-sim-ecp5/stop32-deterministic.tsv",
+        "build/phase2b-fit/train-fit-sim-ecp5/stop32-randomized.tsv"
+      ],
+      "required_tools": [
+        "cc",
+        "python3",
+        "verilator"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "verilator",
+        "count": 1,
+        "required_flags": [
+          "--timing"
+        ]
+      }
+    },
+    "train-fit-synth-ecp5": {
+      "producer": "tools/phase2b_fit_gate.py",
+      "required_inputs": [
+        "README.md",
+        "SPEC.md",
+        "docs/architecture/phase2b-fit-memory-plan.md",
+        "docs/architecture/phase2b-training-simulation.md",
+        "reference/phase2b_config_c_oracle.json",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/integer_primitives.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/ecp5/ecp5_reset_synchronizer.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/training/training_fit_adam.sv",
+        "rtl/training/training_fit_backward.sv",
+        "rtl/training/training_fit_core.sv",
+        "rtl/training/training_fit_dataset_frontend.sv",
+        "rtl/training/training_fit_forward.sv",
+        "rtl/training/training_fit_memory.sv",
+        "rtl/training/training_fit_top.sv",
+        "rtl/training/training_math_pkg.sv",
+        "rtl/training/training_signed_divider.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2b_fit_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/train-fit-synth-ecp5.log",
+        "build/phase2b-fit/train-fit-synth-ecp5/design.json",
+        "build/phase2b-fit/train-fit-synth-ecp5/yosys.log"
+      ],
+      "required_tools": [
+        "yosys"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "yosys",
+        "count": 1
+      }
+    },
+    "train-fit-pnr-ecp5": {
+      "producer": "tools/phase2b_fit_gate.py",
+      "required_inputs": [
+        "README.md",
+        "SPEC.md",
+        "constraints/ecp5-85f-cabga381-synthetic.lpf",
+        "docs/architecture/phase2b-fit-memory-plan.md",
+        "docs/architecture/phase2b-training-simulation.md",
+        "reference/phase2b_config_c_oracle.json",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/integer_primitives.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/ecp5/ecp5_reset_synchronizer.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/training/training_fit_adam.sv",
+        "rtl/training/training_fit_backward.sv",
+        "rtl/training/training_fit_core.sv",
+        "rtl/training/training_fit_dataset_frontend.sv",
+        "rtl/training/training_fit_forward.sv",
+        "rtl/training/training_fit_memory.sv",
+        "rtl/training/training_fit_top.sv",
+        "rtl/training/training_math_pkg.sv",
+        "rtl/training/training_signed_divider.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2b_fit_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/train-fit-pnr-ecp5.log",
+        "build/phase2b-fit/train-fit-pnr-ecp5/design.config",
+        "build/phase2b-fit/train-fit-pnr-ecp5/design.json",
+        "build/phase2b-fit/train-fit-pnr-ecp5/nextpnr.log",
+        "build/phase2b-fit/train-fit-pnr-ecp5/report.json",
+        "build/phase2b-fit/train-fit-pnr-ecp5/yosys.log"
+      ],
+      "required_tools": [
+        "nextpnr-ecp5",
+        "yosys"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "nextpnr-ecp5",
+        "count": 1,
+        "required_flags": [
+          "--85k"
+        ],
+        "required_options": {
+          "--freq": "25",
+          "--lpf": "constraints/ecp5-85f-cabga381-synthetic.lpf",
+          "--package": "CABGA381",
+          "--router": "router1",
+          "--seed": "1",
+          "--speed": "6"
+        },
+        "forbidden_options": [
+          "--ignore-loops",
+          "--timing-allow-fail"
+        ]
+      }
+    },
+    "lint-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_core_system.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/ecp5_reset_synchronizer.sv",
+        "rtl/ecp5/ecp5_top.sv",
+        "rtl/ecp5/ecp5_uart_rx_8n1.sv",
+        "rtl/ecp5/ecp5_uart_tx_8n1.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "sim/ecp5/core_top.sv",
+        "sim/ecp5/memory_adapter_top.sv",
+        "sim/ecp5/transport_core_top.sv",
+        "sim/ecp5/uart_phy_top.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/lint-ecp5.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-primitives-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "reference/vectors.txt",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/integer_primitives.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "sim/primitives_tb.cpp",
+        "sim/primitives_top.sv",
+        "tests/vectors/integer_ops.txt",
+        "tests/vectors/packed_mul.txt",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-primitives-ecp5.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-loader-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "model/uniform-f12.mgwi",
+        "release-gates.json",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/ecp5_uart_rx_8n1.sv",
+        "rtl/ecp5/ecp5_uart_tx_8n1.sv",
+        "rtl/memory/rv_mem16_model.sv",
+        "sim/ecp5/memory_adapter_tb.cpp",
+        "sim/ecp5/memory_adapter_top.sv",
+        "sim/ecp5/uart_phy_top.sv",
+        "sim/loader_stage_top.sv",
+        "sim/loader_tb.cpp",
+        "sim/uart_tb.cpp",
+        "tests/fixtures/uniform-f12-corrupt.mgwi",
+        "tests/fixtures/uniform-f12-malformed.mgwi",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-loader-ecp5.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-trace-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "expected_output.txt",
+        "model/uniform-f12.mgwi",
+        "reference/trace.txt",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "sim/ecp5/scheduler_top.sv",
+        "sim/scheduler_tb.cpp",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-trace-ecp5.log",
+        "build/phase2a/sim-trace-ecp5/deterministic.trace",
+        "build/phase2a/sim-trace-ecp5/randomized.trace"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-positive-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "expected_output.txt",
+        "model/uniform-f12.mgwi",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_core_system.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "sim/core_tb.cpp",
+        "sim/ecp5/core_top.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-positive-ecp5.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "sim-negative-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "reference/expected_corrupt_output.txt",
+        "reference/expected_malformed_output.txt",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_core_system.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "sim/core_tb.cpp",
+        "sim/ecp5/core_top.sv",
+        "tests/fixtures/uniform-f12-corrupt.mgwi",
+        "tests/fixtures/uniform-f12-malformed.mgwi",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/sim-negative-ecp5.log"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "cross-trace-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "expected_output.txt",
+        "model/uniform-f12.mgwi",
+        "reference/trace.txt",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_mul16.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/memory/rv_mem16_model.sv",
+        "sim/ecp5/scheduler_top.sv",
+        "sim/scheduler_tb.cpp",
+        "sim/scheduler_top.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/cross-trace-ecp5.log",
+        "build/phase2a/cross-trace-ecp5/ecp5.trace",
+        "build/phase2a/cross-trace-ecp5/phase1a.trace"
+      ],
+      "required_tools": [
+        "verilator"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "synth-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "docs/architecture/phase2a-target.md",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_core_system.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/ecp5_reset_synchronizer.sv",
+        "rtl/ecp5/ecp5_top.sv",
+        "rtl/ecp5/ecp5_uart_rx_8n1.sv",
+        "rtl/ecp5/ecp5_uart_tx_8n1.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/synth-ecp5.log",
+        "build/phase2a/synth-ecp5/design.json",
+        "build/phase2a/synth-ecp5/yosys.log"
+      ],
+      "required_tools": [
+        "yosys"
+      ],
+      "requires_toolchain_lock": true
+    },
+    "pnr-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "constraints/ecp5-85f-cabga381-synthetic.lpf",
+        "docs/architecture/phase2a-target.md",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_core_system.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/ecp5_reset_synchronizer.sv",
+        "rtl/ecp5/ecp5_top.sv",
+        "rtl/ecp5/ecp5_uart_rx_8n1.sv",
+        "rtl/ecp5/ecp5_uart_tx_8n1.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/pnr-ecp5.log",
+        "build/phase2a/pnr-ecp5/design.config",
+        "build/phase2a/pnr-ecp5/design.json",
+        "build/phase2a/pnr-ecp5/nextpnr.log",
+        "build/phase2a/pnr-ecp5/report.json",
+        "build/phase2a/pnr-ecp5/yosys.log"
+      ],
+      "required_tools": [
+        "yosys",
+        "nextpnr-ecp5"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "nextpnr-ecp5",
+        "required_flags": [
+          "--85k"
+        ],
+        "required_options": {
+          "--freq": "25",
+          "--lpf": "constraints/ecp5-85f-cabga381-synthetic.lpf",
+          "--package": "CABGA381",
+          "--seed": "1",
+          "--speed": "6"
+        },
+        "forbidden_options": [
+          "--ignore-loops",
+          "--timing-allow-fail"
+        ]
+      }
+    },
+    "bitstream-ecp5": {
+      "producer": "tools/phase2a_gate.py",
+      "required_inputs": [
+        "constraints/ecp5-85f-cabga381-synthetic.lpf",
+        "docs/architecture/phase2a-target.md",
+        "release-gates.json",
+        "rtl/common/fixed_math_engine.sv",
+        "rtl/common/fnv1a_byte.sv",
+        "rtl/common/format_string_rom.sv",
+        "rtl/common/inference_formatter.sv",
+        "rtl/common/limb_scratch_ram.sv",
+        "rtl/common/mgwi_loader.sv",
+        "rtl/common/microgpt_core.sv",
+        "rtl/common/reciprocal_divider.sv",
+        "rtl/common/rtl_error_formatter.sv",
+        "rtl/common/transformer_scheduler.sv",
+        "rtl/common/wide_alu_serial.sv",
+        "rtl/common/wide_mul_serial.sv",
+        "rtl/common/wide_register_file.sv",
+        "rtl/common/word64_memory_port.sv",
+        "rtl/ecp5/ecp5_core_system.sv",
+        "rtl/ecp5/ecp5_ebr16_adapter.sv",
+        "rtl/ecp5/ecp5_reset_synchronizer.sv",
+        "rtl/ecp5/ecp5_top.sv",
+        "rtl/ecp5/ecp5_uart_rx_8n1.sv",
+        "rtl/ecp5/ecp5_uart_tx_8n1.sv",
+        "rtl/ecp5/limb_mul16.sv",
+        "rtl/ice40/chunk_buffer_ebr.sv",
+        "rtl/ice40/framed_uart_transport.sv",
+        "rtl/ice40/slip_frame_tx.sv",
+        "toolchain/ecp5-source-arm64.lock.json",
+        "tools/evidence.py",
+        "tools/phase2a_gate.py",
+        "tools/toolchain_doctor.py"
+      ],
+      "required_outputs": [
+        "build/evidence/bitstream-ecp5.log",
+        "build/phase2a/bitstream-ecp5/primary/design.bit",
+        "build/phase2a/bitstream-ecp5/primary/design.config",
+        "build/phase2a/bitstream-ecp5/primary/design.json",
+        "build/phase2a/bitstream-ecp5/primary/nextpnr.log",
+        "build/phase2a/bitstream-ecp5/primary/report.json",
+        "build/phase2a/bitstream-ecp5/primary/yosys.log",
+        "build/phase2a/bitstream-ecp5/repro/design.bit",
+        "build/phase2a/bitstream-ecp5/repro/design.config",
+        "build/phase2a/bitstream-ecp5/repro/design.json",
+        "build/phase2a/bitstream-ecp5/repro/nextpnr.log",
+        "build/phase2a/bitstream-ecp5/repro/report.json",
+        "build/phase2a/bitstream-ecp5/repro/yosys.log"
+      ],
+      "required_tools": [
+        "yosys",
+        "nextpnr-ecp5",
+        "ecppack"
+      ],
+      "requires_toolchain_lock": true,
+      "command_policy": {
+        "executable": "nextpnr-ecp5",
+        "count": 2,
+        "required_flags": [
+          "--85k"
+        ],
+        "required_options": {
+          "--freq": "25",
+          "--lpf": "constraints/ecp5-85f-cabga381-synthetic.lpf",
+          "--package": "CABGA381",
+          "--seed": "1",
+          "--speed": "6"
+        },
+        "forbidden_options": [
+          "--ignore-loops",
+          "--timing-allow-fail"
+        ]
+      }
+    }
+  },
+  "gate_sets": {
+    "sim-infer": [
+      "lint",
+      "sim-primitives",
+      "sim-loader",
+      "sim-trace",
+      "sim-positive",
+      "sim-negative"
+    ],
+    "verify-ice40": [
+      "bootstrap",
+      "lint",
+      "sim-primitives",
+      "sim-loader",
+      "fit-probe-ice40",
+      "sim-trace",
+      "sim-positive",
+      "sim-negative",
+      "synth-ice40",
+      "pnr-ice40",
+      "bitstream-ice40"
+    ],
+    "verify-hw-ice40": [
+      "bootstrap",
+      "lint",
+      "sim-primitives",
+      "sim-loader",
+      "fit-probe-ice40",
+      "sim-trace",
+      "sim-positive",
+      "sim-negative",
+      "synth-ice40",
+      "pnr-ice40",
+      "bitstream-ice40",
+      "hw-positive-ice40",
+      "hw-negative-ice40",
+      "hw-malformed-ice40"
+    ],
+    "verify-ecp5": [
+      "bootstrap",
+      "lint-ecp5",
+      "sim-primitives-ecp5",
+      "sim-loader-ecp5",
+      "sim-trace-ecp5",
+      "sim-positive-ecp5",
+      "sim-negative-ecp5",
+      "cross-trace-ecp5",
+      "synth-ecp5",
+      "pnr-ecp5",
+      "bitstream-ecp5"
+    ],
+    "verify-train-num-ecp5": [
+      "train-num-ecp5"
+    ],
+    "verify-train-fit-ecp5": [
+      "train-fit-lint-ecp5",
+      "train-fit-sim-ecp5",
+      "train-fit-synth-ecp5",
+      "train-fit-pnr-ecp5"
+    ],
+    "verify-train-ecp5": [
+      "train-num-ecp5",
+      "train-fit-lint-ecp5",
+      "train-fit-sim-ecp5",
+      "train-fit-synth-ecp5",
+      "train-fit-pnr-ecp5"
+    ],
+    "ecp5-release": [
+      "lint-ecp5",
+      "sim-primitives-ecp5",
+      "sim-loader-ecp5",
+      "sim-trace-ecp5",
+      "sim-positive-ecp5",
+      "sim-negative-ecp5",
+      "cross-trace-ecp5",
+      "synth-ecp5",
+      "pnr-ecp5",
+      "bitstream-ecp5"
+    ]
+  }
+}
