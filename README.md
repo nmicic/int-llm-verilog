@@ -1,28 +1,22 @@
 # int-llm-verilog
 
-Bit-exact Q16.48 MicroGPT inference in synthesizable Verilog, with uniform-F12
-stored weights, canonical MGW checkpoints, and open-source FPGA flows.
+This SystemVerilog implementation runs MicroGPT inference with Q16.48
+arithmetic and two-byte F12 weights. Using the same F12 checkpoint, the RTL
+simulation and the C reference generate the same 20 names and match sample
+and raw-logit hashes across all 122 sampled positions. A second design trains
+all 14,272 parameters in reduced precision. Its simulated state matches the
+quantized C reference after one and 32 optimizer steps. [Expected inference output](expected_output.txt) ·
+[Training comparison](docs/architecture/phase2b-training-simulation.md)
 
 **Nenad Micic, Belgium** · [LinkedIn](https://be.linkedin.com/in/nenadmicic) · [ORCID](https://orcid.org/0009-0005-6816-8621) · [Citation and BibTeX](citation.md)
 
-> **Status:** Phase 1A RTL, exact simulation, synthesis, deterministic
-> place-and-route, and bitstream packing are implemented. The current board top
-> routes at **5,256 / 5,280 LCs** and **20.77 MHz** for the 12 MHz target; two
-> complete builds reproduce bitstream SHA-256 `92c9c86f39f4acc3b183f5a209ec0a6595cf37e7e27c4e125a2bf38c63bce169`.
-> Physical iCEBreaker runs are still pending, so this remains a
-> simulation/device-fit result, not a Phase 1A hardware claim.
-> Phase 2A adapter RTL and its real ECP5 simulation/CAD producer now exist in
-> development mode. Recording is hard-locked until the three iCE40 hardware
-> leaves pass; no Phase 2A PASS, release, or silicon claim is made here.
-> Phase 2B-num config-C numeric conformance is implemented: arithmetic,
-> dataset, one-step, and 32-step RTL comparisons pass exactly under
-> deterministic and randomized stalls. Phase 2B-fit is complete: its scheduled
-> core reproduces the same seven-event `stop_after=1` and 100-event
-> `stop_after=32` traces under both stall modes, ending at state hashes
-> `4f248e34782a6160` and `da975cbecc95c003`. The strict seed-1 route uses
-> 26,179 logic sites, 12,205 FFs, 157 EBRs, and five DSPs, and reaches
-> **44.01 MHz** for the 25 MHz target. This is simulation, synthesis, and
-> place-and-route against a synthetic LPF, not an ECP5 silicon claim.
+The iCE40UP5K inference design uses **5,256 of 5,280 logic cells** and routes
+at **20.77 MHz** for a 12 MHz target. Two builds produced identical bitstreams.
+Physical iCEBreaker validation is pending for the canonical, corrupt and
+malformed inputs. The ECP5 training design routes at **44.01 MHz** for a
+25 MHz target under synthetic pin constraints. [iCE40 build and bitstream](docs/architecture/phase1a-area-review.md#4-final-placed-and-routed-result) ·
+[iCEBreaker bench procedure](docs/hardware/icebreaker-evidence.md) ·
+[ECP5 training design](docs/architecture/phase2b-fit-memory-plan.md)
 
 ## Target order
 
@@ -34,13 +28,10 @@ stored weights, canonical MGW checkpoints, and open-source FPGA flows.
 | 4 | 2B-fit | nextpnr-ecp5, LFE5U-85F | Scheduled config-C training device fit | Exact simulation and strict synthetic P&R complete |
 | — | 1B | iCE40 training | Retired from accepted scope | T3 partial training is viable but unaccepted |
 
-The accepted closing plan is recorded in `archive/SCOPE_DECISION.md`: finish
-bit-exact inference on real iCE40 silicon, port inference through the complete
-ECP5 simulation/synthesis/P&R/packing flow without a silicon claim, then
-demonstrate reduced-precision training of all 14,272 parameters first as exact
-ECP5 RTL numeric conformance and then as a synthesizable scheduled design that
-fits and routes on LFE5U-85F. Full-model iCE40 training does not fit; partial
-T3 training fits but is not accepted scope.
+The ECP5 inference release depends on the three iCEBreaker board checks.
+The ECP5 training comparison and place-and-route have their own acceptance
+criteria. [Phase order](SPEC.md#2-required-phase-order) ·
+[Training requirements](SPEC.md#11-phase-2b-reduced-precision-training)
 
 The Phase 1 reference board is iCEBreaker v1.1a:
 
@@ -238,10 +229,9 @@ in [`docs/hardware/icebreaker-evidence.md`](docs/hardware/icebreaker-evidence.md
 
 See [SPEC.md](SPEC.md) for the normative contract and staged gates.
 
-## Training stretch
+## Reduced-precision MicroGPT training
 
-Bit-exact Q16.48 remains the inference contract, not the accepted training
-storage contract. The Phase 2B-fit target uses T1/config C:
+The scheduled ECP5 training core uses the T1/config C storage formats
 `p=12/16,g=2/8,m=24/32,v=30/32`. Its four full-model state arrays occupy
 156,992 bytes. The scheduled layout allocates 49,152 activation/scratch bytes,
 for a measured 206,144-byte subtotal within the unchanged 212,736-byte
@@ -275,12 +265,10 @@ strict place-and-route; its memory schedule and measured results are recorded in
 and the numeric conformance boundary remains documented in
 [`docs/architecture/phase2b-training-simulation.md`](docs/architecture/phase2b-training-simulation.md).
 
-For completeness, full-model iCE40 training needs at least 198,464 bytes
-(135.5% of its 146,432-byte on-chip memory) and is impossible on the board in
-hand. T3 partial training of 1,984 embedding/head parameters with a frozen body
-does fit at 100,160 bytes (68.4%), but Plan B was never accepted and is not a
-remaining Phase 1A blocker. The measurements, caveats, and scope decision are
-preserved in `archive/TRAINING_OPTIONS.md` and `archive/SCOPE_DECISION.md`.
+The smallest tested full-model training configuration needs 198,464 bytes,
+which exceeds the iCE40UP5K's 146,432 bytes of on-chip memory. Training only
+the 1,984 embedding and output-head parameters would use 100,160 bytes.
+The full-model training design targets ECP5. [Training memory budget](SPEC.md#11-phase-2b-reduced-precision-training)
 
 ## Provenance
 

@@ -14,6 +14,11 @@ transport framing and byte comparison.
 
 ## macOS bench sequence
 
+The producer uses direct SRAM programming (`iceprog -S`). Check the
+iCEBreaker's solder-jumper configuration for that mode before starting.
+The board supports both flash boot and direct SRAM loading through the FTDI.
+[iCEBreaker hardware guide](https://docs.icebreaker-fpga.org/hardware/icebreaker/)
+
 Attach the iCEBreaker v1.1a, then identify its FTDI callout endpoint:
 
 ```sh
@@ -41,6 +46,12 @@ missing evidence after a source commit, first run `make phase1a-record`, then
 repeat `make verify-ice40`. Do not manually run `iceprog` between these steps:
 the producer opens UART first and programs the same pinned bitstream separately
 for every leaf.
+
+If the host times out before `UART_STATUS READY`, check the **last** `cdone`
+line in the programmer log. A low value during reset is expected. If it is
+still low after programming, check the board's SRAM configuration first. If
+it is high, check the channel-B UART endpoint and the board reset. The first
+`READY` frame precedes the model transfer.
 
 Successful recording creates, for each leaf:
 
