@@ -4,7 +4,7 @@ Bit-exact MicroGPT training and inference in synthesizable SystemVerilog, with
 Q16.48 inference arithmetic, packed uniform-F12 weights, and an open-source
 FPGA toolchain.
 
-**Nenad Micic, Belgium** · [LinkedIn](https://be.linkedin.com/in/nenadmicic) · [ORCID](https://orcid.org/0009-0005-6816-8621) · [Citation and BibTeX](citation.md)
+**Nenad Micic, Belgium** · [LinkedIn](https://be.linkedin.com/in/nenadmicic) · [ORCID](https://orcid.org/0009-0005-6816-8621) · [Citation and BibTeX](citation.md) · [All versions on Zenodo](https://doi.org/10.5281/zenodo.25017312)
 
 ## Completed results
 
