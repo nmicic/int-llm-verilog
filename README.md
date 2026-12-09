@@ -1,54 +1,22 @@
 # int-llm-verilog
 
-This SystemVerilog implementation runs MicroGPT inference with Q16.48
-arithmetic and two-byte F12 weights. Using the same F12 checkpoint, the RTL
-simulation and the C reference generate the same 20 names and match sample
-and raw-logit hashes across all 122 sampled positions. A second design trains
-all 14,272 parameters in reduced precision. Its simulated state matches the
-quantized C reference after one and 32 optimizer steps. [Expected inference output](expected_output.txt) ·
-[Training comparison](docs/architecture/phase2b-training-simulation.md)
+Bit-exact MicroGPT training and inference in synthesizable SystemVerilog, with
+Q16.48 inference arithmetic, packed uniform-F12 weights, and an open-source
+FPGA toolchain.
 
 **Nenad Micic, Belgium** · [LinkedIn](https://be.linkedin.com/in/nenadmicic) · [ORCID](https://orcid.org/0009-0005-6816-8621) · [Citation and BibTeX](citation.md)
 
-The iCE40UP5K inference design uses **5,256 of 5,280 logic cells** and routes
-at **20.77 MHz** for a 12 MHz target. Two builds produced identical bitstreams.
-Physical iCEBreaker validation is pending for the canonical, corrupt and
-malformed inputs. The ECP5 training design routes at **44.01 MHz** for a
-25 MHz target under synthetic pin constraints. [iCE40 build and bitstream](docs/architecture/phase1a-area-review.md#4-final-placed-and-routed-result) ·
-[iCEBreaker bench procedure](docs/hardware/icebreaker-evidence.md) ·
-[ECP5 training design](docs/architecture/phase2b-fit-memory-plan.md)
+## Completed results
 
-## Target order
-
-| Order | Phase | Target | Goal | Current state |
-|---:|---|---|---|---|
-| 1 | 1A | nextpnr-ice40, UP5K-SG48 | Bit-exact inference | Simulation/P&R complete; physical blocked |
-| 2 | 2A | nextpnr-ecp5, LFE5U-85F | Bit-exact inference port, no silicon claim | Development implementation exists; validation blocked on 1A |
-| 3 | 2B-num | ECP5 RTL simulation | Reduced-precision numeric conformance | Exact 1/32-step simulation implemented |
-| 4 | 2B-fit | nextpnr-ecp5, LFE5U-85F | Scheduled config-C training device fit | Exact simulation and strict synthetic P&R complete |
-| — | 1B | iCE40 training | Retired from accepted scope | T3 partial training is viable but unaccepted |
-
-The ECP5 inference release depends on the three iCEBreaker board checks.
-The ECP5 training comparison and place-and-route have their own acceptance
-criteria. [Phase order](SPEC.md#2-required-phase-order) ·
-[Training requirements](SPEC.md#11-phase-2b-reduced-precision-training)
-
-The Phase 1 reference board is iCEBreaker v1.1a:
-
-- Lattice iCE40UP5K-SG48;
-- direct 12 MHz board clock, without a PLL;
-- active-low user reset on pin 10 with synchronized release;
-- UART RX/TX at 115200 8N1 for runtime model loading and result output;
-- active-low status LEDs: red pin 11 for core or transport errors, and green
-  pin 37 for core busy;
-- Yosys synth_ice40 with device u, SPRAM, and DSP inference;
-- nextpnr UP5K/SG48 at 12 MHz with seed 1;
-- strict timing, with no timing-failure override.
-
-The Phase 2 simulation resource reference is LFE5U-85F/CABGA381. Its package,
-speed grade 6, 25 MHz clock, `ecp5_top`, synthetic LPF, and complete pinned
-Trellis flow are recorded in `docs/architecture/phase2a-target.md`. No ECP5
-board is owned or planned, so Phase 2 makes no silicon claim.
+- **Inference on a physical ULX3S.** At 25 MHz, the ECP5-12F generated 20 names
+  across 122 sampled positions in 8.02 seconds from the run command to the
+  result. All 417 output bytes matched the reference. The corrupt and malformed
+  checkpoints also produced their expected responses. [Board captures and timing](docs/hardware/ulx3s-12f/README.md)
+- **Training in RTL simulation.** The scheduled core ran forward propagation,
+  backpropagation, and Adam updates for all 14,272 parameters over 32 steps.
+  Its 100-event trace matched the quantized C reference under deterministic
+  and randomized stalls. On the ECP5-85F, post-route timing analysis placed
+  the core's maximum clock at 44.01 MHz against a 25 MHz target. [Training results](docs/architecture/phase2b-fit-memory-plan.md)
 
 ## Bootstrap
 
@@ -57,68 +25,41 @@ the MGWI layout, the packed-to-wide round trip, deterministic fixture
 regeneration, the repository tooling tests, all 9 vendored training-oracle
 tests, and the two-binary 5,000-step baseline gate. If `input.txt` is absent,
 that baseline fetches it through the pinned size-and-hash-checking fetcher.
-`IMMUTABLE.md` defines the reference-regeneration policy; implementation tools
-are deliberately reviewed and tested rather than self-pinned in the manifest.
+[IMMUTABLE.md](IMMUTABLE.md) defines the reference-regeneration policy.
 
     make bootstrap
-    make input          # fetch and verify the training corpus when needed
-    make doctor
-    make doctor-json    # ignored machine-readable identity under build/
-    make smoke-ice40
-    make smoke-ecp5     # pinned synthetic-target toolchain smoke only
-    make phase1a-development  # run implemented leaves; never records evidence
-    make phase2a-development  # real ECP5 work; never records evidence yet
-    make phase2b-development  # exact config-C training simulation; no evidence
-    make phase2b-fit-development  # scheduled fit simulation/CAD; no evidence
-    make phase2b-all-development  # both Phase 2B implementations; no evidence
+    make input                   # fetch and verify the training corpus
+    make doctor                  # report local tool versions
+    make doctor-json             # save tool identity under build/
+    make phase1a-development     # inference simulation and device fit for UP5K
+    make phase2a-development     # ECP5 inference, cross-trace comparison, and device fit
+    make phase2b-development     # behavioral config-C training simulation
+    make phase2b-fit-development # scheduled training simulation, synthesis, and routing
+    make phase2b-all-development # both training implementations
 
-`make smoke-ice40` builds a tiny, fully constrained iCEBreaker bitstream. It
-proves the local Yosys/nextpnr/IceStorm path only; it does not claim MicroGPT
-inference. `make phase1a-development` runs the real Phase 1A simulation and CAD
-commands on the current tree but deliberately cannot create release evidence.
-After the implementation is reviewed, committed, and clean,
-`make phase1a-record` produces commit-bound evidence and `make verify-ice40`
-asserts it. `make phase2a-development` runs the ECP5 adapter, exactness,
-cross-trace, synthesis, routing, and reproducible-packing ladder but cannot
-write release evidence. `make phase2a-record` refuses to start until all three
-iCE40 hardware leaves pass. The Phase 2B producer is independent of that
-physical prerequisite. `make phase2b-record` records the behavioral numeric
-leaf, `make phase2b-fit-record` records the four scheduled-fit leaves, and
-`make phase2b-all-record` runs both producers from a clean commit.
-`make verify-train-ecp5` asserts all five leaves. Physical-board and Phase 2A
-release aggregates remain red.
+The development targets run against the current tree. The ECP5 flow uses
+Verilator, Yosys, nextpnr-ecp5, and Project Trellis/ecppack. The toolchain
+profile and the synthetic ECP5 inference target are documented in
+[Toolchains](toolchain/README.md) and [ECP5 target](docs/architecture/phase2a-target.md).
 
-`make doctor` reports tools without changing the system. Phase 1 requires
-Yosys, Verilator, nextpnr-ice40, and IceStorm. Phase 2 additionally requires
-nextpnr-ecp5 and Project Trellis/ecppack; having the packer alone is not a
-usable ECP5 flow.
+From a clean commit, `make phase2b-all-record` runs both training producers
+and writes evidence to `build/evidence/`. The behavioral producer checks
+primitives, corpus processing, and the one-step and 32-step comparisons for
+`training_core.sv`. The scheduled-core producer runs lint, exact simulation,
+synthesis, and place-and-route for `training_fit_core.sv`. Both cores use the
+same pinned state hashes. `make verify-train-ecp5` checks all five records
+against the definitions in [release-gates.json](release-gates.json).
 
-Release gates use `release-gates.json` and clean-commit evidence under ignored
-`build/evidence/`. `tools/phase_gate.py` only asserts evidence; it never
-performs a gate. `tools/phase1a_gate.py` is the tracked producer for the ten
-implemented simulation/synthesis leaves; its default mode refuses a dirty tree,
-removes stale PASS records, runs exact commands, measures their outputs, and
-records source/tool/input/output identities. `tools/hw_gate.py` separately
-produces the three physical leaves because it must coordinate an already-open
-UART endpoint with SRAM programming and record FTDI/board identity. Its PTY
-loopback is development-only; no physical PASS exists yet. Phase 1 evidence is
-bound to the tracked `toolchain/ice40-homebrew-arm64.lock.json` profile. The
-lock identifies one environment; it is not a hermetic-build claim.
+The GitHub Actions workflow runs `make bootstrap` on pushes and pull requests.
 
-`tools/phase2a_gate.py` is the corresponding producer for ten decomposed ECP5
-leaves. Its development mode cannot write JSON evidence, while recording mode
-checks the three Phase 1A physical leaves before it runs any Phase 2A gate.
-The ECP5 profile is pinned by `toolchain/ecp5-source-arm64.lock.json`.
-`tools/phase2b_gate.py` records the config-C primitive, corpus, one-step, and
-32-step comparisons for the behavioral `training_core.sv` as the single
-`train-num-ecp5` leaf. `tools/phase2b_fit_gate.py` separately records lint,
-exact simulation, synthesis, and place-and-route for the scheduled
-`training_fit_core.sv`. The two implementations are tied by the same pinned
-one-step and 32-step state hashes; passing the numeric leaf does not imply that
-the fit top ran.
-Full-model iCE40 training and its former placeholder gate are retired.
+The default artifact bootstrap and MGWI inspection use the Python standard
+library. NumPy is needed only for the pack, unpack, and width-analysis
+subcommands in tools/mgwi_pack.py.
 
-The accepted device-fit result is:
+## Inference verification
+
+The simulation compares intermediate RTL values against the C reference. The
+ULX3S UART capture checks the bytes emitted by the FPGA for each fixture.
 
 | Check | Measured result |
 |---|---:|
@@ -126,29 +67,20 @@ The accepted device-fit result is:
 | Ordered trace | 69,893 / 69,893 records |
 | Canonical output | 417 bytes, both observer hashes exact, 122 steps |
 | Corrupt output | 417 bytes, expected `b10c3a08150e95c6` logit hash |
-| Malformed output | 13 bytes, `RTL_ERROR=0a`, zero inference cycles |
-| Board resources | 5,256 LCs, 20 EBR, 2 SPRAM, 1 DSP, 6 I/O |
-| Routed clock | 20.77 MHz at a strict 12 MHz constraint |
+| Malformed output | 13 bytes, `RTL_ERROR=0a`, zero inference cycles in simulation |
 
-The final chunk buffer and loader schema tables use EBR. The schema ROM holds
-only fixed MGWI layout/error constants; all weight and raw tensor payload bytes
-still arrive at runtime and reside in SPRAM. See
-[`docs/architecture/phase1a-area-review.md`](docs/architecture/phase1a-area-review.md)
-for the measured area history and rejected experiments.
-
-The SHA-pinned GitHub Actions workflow runs `make bootstrap` on pushes and
-pull requests. A full CAD workflow is added only when a checksum-pinned tool
-bundle and real RTL gates exist; physical-board evidence remains separate.
-
-The default artifact bootstrap and MGWI inspection use the Python standard
-library. NumPy is needed only for the pack, unpack, and width-analysis
-subcommands in tools/mgwi_pack.py.
+A separate UP5K synthesis and place-and-route build used 5,256 of 5,280
+logic cells, 20 EBRs, two SPRAMs, one DSP, and six I/O pins. It reached
+20.77 MHz against a 12 MHz constraint. Two builds produced the same bitstream
+SHA-256, `92c9c86f39f4acc3b183f5a209ec0a6595cf37e7e27c4e125a2bf38c63bce169`.
+The chunk buffer and loader schema tables occupy EBR, and the model weights
+arrive at runtime in SPRAM. [Inference area measurements](docs/architecture/phase1a-area-review.md)
 
 ## Exact model contract
 
 Inference consumes the packed image directly. F12 changes checkpoint storage
-only; activations, accumulators, fixed-point functions, RNG, observers, and
-sampling remain bit-exact signed Q16.48.
+only. Activations, accumulators, fixed-point functions, RNG, observers, and
+sampling follow the signed Q16.48 reference.
 
 | Artifact | Bytes | SHA-256 |
 |---|---:|---|
@@ -164,111 +96,72 @@ The general fixed-point multiply is
 `low64(arithmetic_shift_right(signed64_a * signed64_b, 48))`.
 Both use the full signed product before truncation. All additions, operation
 order, the inference reciprocal, inverse square root, exponential, xorshift64,
-and FNV-1a behavior follow the vendored C oracle exactly. Phase 1A does not
-synthesize training-only logarithm, square root, CORDIC, Gaussian, shuffle, or
-general signed-division machinery.
+and FNV-1a behavior follow the vendored C oracle exactly.
 
-The canonical inference result is:
+The canonical checkpoint produces these observers and output.
 
-- sample hash 0f6b22da7c9b715b;
-- raw-logit hash 0610f72f01c199cb;
-- 122 sampled positions and the 20 names in expected_output.txt.
+- Sample hash `0f6b22da7c9b715b`
+- Raw-logit hash `0610f72f01c199cb`
+- 122 sampled positions and the 20 names in [expected_output.txt](expected_output.txt)
 
-The final `RTL_GATE` is computed in RTL from those three computed observers;
-it is not emitted by the C oracle. Exact output and loader-error grammars,
-including the malformed fixture's `RTL_ERROR=0a` record, are defined in
-[SPEC.md](SPEC.md).
-
-The corrupt fixture has the same valid MGWI structure and must reach inference.
-It preserves the names and sample hash but changes the raw-logit hash to
-b10c3a08150e95c6, making the negative gate fail as intended. RTL must validate
-the container, not reject a model merely because its whole-file SHA differs
-from the canonical image.
+RTL computes the final `RTL_GATE` from the sample hash, raw-logit hash, and
+step count. The corrupt fixture has a valid MGWI structure and reaches
+inference. It preserves the names and sample hash while changing the raw-logit
+hash to `b10c3a08150e95c6`, which produces the expected `RTL_GATE=FAIL`.
+The malformed fixture produces the 13-byte loader response `RTL_ERROR=0a\n`
+before inference begins. [Output and loader-error formats](SPEC.md)
 
 ## Hardware boundary
 
-The board wrapper or simulation harness may move bytes, provide clock/reset,
-apply backpressure, capture bytes, and compare captured output. It may not
-parse the model on behalf of RTL, perform fixed-point or model arithmetic,
-advance RNG state, compute observer hashes, precompute names, or format
-computed results.
+The host sends checkpoint bytes, receives status frames, and compares the
+captured result with the reference. The FPGA parses the model, performs
+fixed-point arithmetic, advances the RNG, computes both hashes, samples the
+names, and formats the result.
 
-The same synthesized loader receives all three packed images through a
-ready/valid byte stream: canonical and corrupt are accepted, while malformed
-is rejected exactly as specified. The iCE40 release path loads MGWI into
-runtime SPRAM; using a preinitialized ROM for the full-system acceptance gate
-is nonconforming.
+The ULX3S v3.0.8 bench build used the ECP5 inference scheduler with a
+4,096-word scratch RAM and a UART BREAK reset. Each fixture started a fresh
+session. The host sent the 29,944-byte image in 468 chunks over 115200-baud
+8N1 UART.
 
-The physical UART cannot carry ready/valid sidebands. Its board wrapper uses
-the byte-stuffed, `0xc0`-delimited frames defined in SPEC.md. The host sends
-1..64-byte LOAD_CHUNK/LOAD_FINAL frames and waits for a cumulative-count
-LOAD_ACK after every chunk before sending more; RUN is a separate empty frame.
-This bounded stop-and-wait flow prevents UART RX overrun while the wrapper
-drains each buffered chunk through core ready/valid. The wrapper holds core
-result backpressure through the closing delimiter of the final LOAD_ACK, so
-even an autonomous malformed-image RESULT follows that acknowledgement.
-RESULT remains streamed.
-Only its decoded payload is compared with an expected output file; READY,
-LOAD_ACK, and terminal transport errors are status and never enter that file.
+The board wrapper uses byte-stuffed, `0xc0`-delimited frames. The host sends
+1–64 bytes per `LOAD_CHUNK` or `LOAD_FINAL` frame and waits for a
+`LOAD_ACK` with the cumulative byte count. The wrapper holds the result
+stream until the closing delimiter of the final acknowledgement. A valid
+image takes a separate, empty `RUN` frame. The malformed image returns its
+error immediately after acknowledgement.
 
-`tools/uart_host.py` implements that transport using only the Python standard
-library. Start it first, then program or press reset so its open serial port
-observes the one-shot READY frame. A physical gate uses a fresh reset and a
-separate session for each fixture, for example:
+The Python standard-library host compares the decoded `RESULT` payload with
+the expected file and logs `READY` and `LOAD_ACK` separately.
+[UART host](tools/uart_host.py) · [Wire protocol](SPEC.md)
 
-    python3 tools/uart_host.py --port /dev/cu.usbserial-... \
-      --model model/uniform-f12.mgwi --expected expected_output.txt \
-      --output build/hardware/canonical.txt --mode run
+## Training implementation and device fit
 
-Corrupt uses its fixture and `reference/expected_corrupt_output.txt` with
-`--mode run`; malformed uses its fixture and
-`reference/expected_malformed_output.txt` with `--mode no-run`. No such run is
-claimed in the repository yet. The release producer, exact macOS port-discovery
-and bench commands, persisted-byte layout, and dry-run boundary are documented
-in [`docs/hardware/icebreaker-evidence.md`](docs/hardware/icebreaker-evidence.md).
-
-See [SPEC.md](SPEC.md) for the normative contract and staged gates.
-
-## Reduced-precision MicroGPT training
-
-The scheduled ECP5 training core uses the T1/config C storage formats
+The Phase 2B-fit training design uses T1/config C with
 `p=12/16,g=2/8,m=24/32,v=30/32`. Its four full-model state arrays occupy
 156,992 bytes. The scheduled layout allocates 49,152 activation/scratch bytes,
-for a measured 206,144-byte subtotal within the unchanged 212,736-byte
-acceptance bound. The separately accounted dataset index is 96,227 bytes, and
-the logical grand total is 302,476 bytes. The final scheduled top retains the
-157/208-EBR allocation, uses 5/156 DSPs and 26,179/83,640 logic sites, and
-routes at 44.01 MHz for the strict 25 MHz target. Seed 1 converges in 542,142
-router iterations under a fixed 600,000-iteration budget. These measurements
-use the synthetic six-pin LPF and make no physical-board claim.
+for a measured 206,144-byte subtotal within the 212,736-byte acceptance bound.
+The 96,227-byte dataset index and 105 bytes of array-shaped registers bring
+the logical grand total to 302,476 bytes.
 
-The training gate compares RTL state word-for-word with the identically
-quantized C oracle over `stop_after=1` and a pinned 32-step run. Both produce
-exact 7-event and 100-event traces under deterministic and randomized stalls,
-ending at state hashes `4f248e34782a6160` and `da975cbecc95c003`.
-Five-seed C experiments separately establish convergence. The oracle is
-vendored at
-[`reference/training/src/microgpt_int.c`](reference/training/src/microgpt_int.c),
-its provenance and inert-instrumentation gate live beside it, and the immutable
-ordered contract is
-[`reference/phase2b_config_c_oracle.json`](reference/phase2b_config_c_oracle.json).
-It is not expected to reproduce the unquantized `model/model-wide.mgw`
-checkpoint.
+The scheduled core uses 157 of 208 EBRs, 5 of 156 DSPs, 12,205 flip-flops,
+and 26,179 of 83,640 logic sites on the ECP5-85F. With synthetic six-pin
+constraints, seed 1 converged in 542,142 router iterations under a fixed
+600,000-iteration budget. Post-route timing analysis reported 44.01 MHz
+against the 25 MHz target.
 
-The current Phase 2B-num implementation is behavioral, clocked SystemVerilog.
-It declares 371,072 bytes of flat training state and 430,536 bytes across its
-state, activation, backward, and work arrays. That behavioral module itself
-makes no ECP5 mapping or clock-feasibility claim. The separate scheduled fit
-top reaches the exact 32-step completion boundary and passes synthesis and
-strict place-and-route; its memory schedule and measured results are recorded in
-[`docs/architecture/phase2b-fit-memory-plan.md`](docs/architecture/phase2b-fit-memory-plan.md),
-and the numeric conformance boundary remains documented in
-[`docs/architecture/phase2b-training-simulation.md`](docs/architecture/phase2b-training-simulation.md).
+| RTL simulation | Ordered events | Final state hash |
+|---|---:|---|
+| One training step | 7 | `4f248e34782a6160` |
+| 32 training steps | 100 | `da975cbecc95c003` |
 
-The smallest tested full-model training configuration needs 198,464 bytes,
-which exceeds the iCE40UP5K's 146,432 bytes of on-chip memory. Training only
-the 1,984 embedding and output-head parameters would use 100,160 bytes.
-The full-model training design targets ECP5. [Training memory budget](SPEC.md#11-phase-2b-reduced-precision-training)
+The two stall modes took different cycle counts and produced byte-identical
+traces for both runs. Five-seed C experiments separately measured convergence
+for this quantization. [Ordered state hashes](reference/phase2b_config_c_oracle.json) · [C convergence measurements](reference/training/results/replication-int8.json)
+
+The behavioral training model declares 371,072 bytes of flat training state
+and 430,536 bytes across its state, activation, backward, and work arrays.
+The scheduled core maps its model state and work arrays to FPGA memory.
+[Numeric conformance](docs/architecture/phase2b-training-simulation.md) · [Memory schedule and fit](docs/architecture/phase2b-fit-memory-plan.md)
 
 ## Provenance
 
@@ -278,30 +171,26 @@ pinned to int-llm-precision-ladder commit
 7cc4b9400185b9774a59c3228ab4c8af60ee770b. The differential corpus comes
 from the int-llm-sql reference lane at
 6353817f5cdaa295cb7a8d2cc89eb4b0d4992e5d.
-The reduced-precision training oracle and its measurement evidence are vendored
-under [`reference/training/`](reference/training/); its historical lineage and
-checkable file identities are recorded once in
-[`PROVENANCE.md`](reference/training/PROVENANCE.md).
 
-The inference corpus was generated from `model/uniform-f12.mgw`, the F12-grid
-checkpoint stored as int64 words, and its packed MGWI equivalent. It was not
-generated from the unrounded `model/model-wide.mgw`; that file remains the
-Q16.48 training reference, while scoped reduced-precision training uses its own
-quantized oracle/state gate. Exact generator builds and commands are in
-[reference/README.md](reference/README.md).
+The vendored quantized training oracle includes its source, tests, and
+measurement evidence. [Training oracle](reference/training/) · [Provenance](reference/training/PROVENANCE.md)
+
+The inference corpus comes from `model/uniform-f12.mgw`, the F12-grid
+checkpoint stored as int64 words, and its packed MGWI equivalent.
+`model/model-wide.mgw` is the unrounded Q16.48 training reference.
+Reduced-precision training uses the config-C reference and its ordered state
+hashes. [Reference builds and regeneration commands](reference/README.md)
 
 Training uses Karpathy's public
 [makemore names dataset](https://github.com/karpathy/makemore/blob/988aa59e4d8fefa526d06f3b453ad116258398d4/names.txt)
 at pinned commit `988aa59e4d8fefa526d06f3b453ad116258398d4`, after verifying SHA-256
 `0a30b5557f192f32ab962680889aac5f6fda0f4cecf40a6d0b5694f58ea8cc4d`.
 
-Hardware-flow references:
+## Hardware-flow references
 
 - [nextpnr](https://github.com/YosysHQ/nextpnr)
 - [nextpnr constraints](https://github.com/YosysHQ/nextpnr/blob/main/docs/constraints.md)
-- [Project IceStorm iCEBreaker pins](https://github.com/YosysHQ/icestorm/blob/main/examples/icebreaker/icebreaker.pcf)
-- [iCE40 UltraPlus data sheet](https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/iCE/FPGA-DS-02008-2-4-iCE40-UltraPlus-Family-Data-Sheet.ashx?document_id=51968)
-- [iCE40 SPRAM guide](https://www.latticesemi.com/-/media/LatticeSemi/Documents/ApplicationNotes/IK2/FPGA-TN-02022-1-4-iCE40-SPRAM-User-Guide.ashx?document_id=51966)
+- [ULX3S board constraints](https://github.com/emard/ulx3s/blob/master/doc/constraints/ulx3s_v20.lpf)
 - [ECP5 data sheet](https://www.latticesemi.com/-/media/LatticeSemi/Documents/DataSheets/ECP5/FPGA-DS-02012-3-4-ECP5-ECP5G-Family-Data-Sheet.ashx?document_id=50461)
 
 ## Related int-llm repositories
@@ -319,4 +208,4 @@ Hardware-flow references:
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Licensed under [Apache-2.0](LICENSE).

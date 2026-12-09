@@ -520,9 +520,10 @@ separately. Toolchain smoke alone is neither.
 Phase 2 begins only after all Phase 1A exactness, fit, timing, and physical
 measurements are recorded. LFE5U-85F/CABGA381 is the simulation, synthesis,
 and place-and-route target. The target top, speed grade, clock, LPF, and pinned
-nextpnr/Trellis toolchain MUST be committed before Phase 2A validation. No ECP5
-board is owned or planned, so hardware validation and a programming method are
-explicitly outside the accepted claim.
+nextpnr/Trellis toolchain MUST be committed before Phase 2A validation. The
+85F target uses synthetic pin constraints. A separate physical inference
+test on the ULX3S ECP5-12F has its own bitstream and UART captures.
+[ULX3S bench record](docs/hardware/ulx3s-12f/README.md)
 
 The port starts with one multiply lane and the same common scheduler. ECP5
 adapters MAY use DP16KD memory and MULT18X18D multipliers. The synthesized
@@ -534,7 +535,7 @@ synthesis, timing, and packing ladder, but not a board ladder. It additionally
 compares cross-target ordered event traces. Cycle counts may differ; values and
 event order may not. nextpnr-ecp5 plus Project Trellis and ecppack are all
 required; having only ecppack is insufficient. Reports and README claims MUST
-label the result simulation/device-fit and MUST NOT imply ECP5 silicon testing.
+identify the 85F result as simulation and device fit.
 
 ## 11. Phase 2B reduced-precision training
 

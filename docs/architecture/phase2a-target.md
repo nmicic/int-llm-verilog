@@ -1,9 +1,10 @@
 # Phase 2A ECP5 development target
 
 This target definition is committed before Phase 2A validation work, as
-required by SPEC §10. Until the three Phase 1A physical-board leaves pass,
-every ECP5 result is a local development measurement, not clean-commit release
-evidence and not a physical-board result.
+required by SPEC §10. Recording evidence for this synthetic 85F inference
+target depends on the three Phase 1A physical-board checks. Inference on the
+physical ULX3S ECP5-12F is documented separately.
+[ULX3S board captures](../hardware/ulx3s-12f/README.md)
 
 ## Declared target
 
@@ -14,7 +15,7 @@ evidence and not a physical-board result.
 - direct input clock: 25 MHz
 - nextpnr seed: `1`
 - constraints: `constraints/ecp5-85f-cabga381-synthetic.lpf`
-- programming method: none; no ECP5 board is owned
+- programming method for this synthetic target: none
 
 Speed grade 6 is the conservative, commonly available 85F/CABGA381 grade.
 The 25 MHz clock is a modest declared design target above the Phase 1A 12 MHz

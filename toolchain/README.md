@@ -11,10 +11,12 @@ The lock deliberately contains no machine-local paths. `make doctor` reports
 resolved paths for diagnosis, and `make doctor-json` writes the complete local
 identity under ignored `build/`.
 
-This Homebrew profile identifies one environment; it is not a hermetic build.
-A checksum-pinned OSS CAD Suite or container is required before claiming
-cross-machine bitstream reproducibility. No bitstream hash is pinned until the
-real design reproduces twice under one locked profile.
+Two iCE40 builds under this Homebrew profile produced byte-identical
+bitstreams. The build record includes the SHA-256 and the routed resources.
+[iCE40 build result](../docs/architecture/phase1a-area-review.md#4-final-placed-and-routed-result)
 
-There is no ECP5 lock yet because nextpnr-ecp5 and a physical Phase 2 board are
-not selected. A Phase 2 lock is added only with that target.
+The ECP5-85F simulation and device-fit results use the
+[ECP5 toolchain profile](ecp5-source-arm64.lock.json), which records the
+compiler and tool binary hashes. The physical ULX3S ECP5-12F run identifies
+its programmed bitstream alongside the UART captures.
+[ULX3S bench record](../docs/hardware/ulx3s-12f/README.md)
