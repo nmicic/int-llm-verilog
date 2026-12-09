@@ -7,16 +7,16 @@ authors:
     given-names: "Nenad"
     orcid: "https://orcid.org/0009-0005-6816-8621"
 repository-code: "https://github.com/nmicic/int-llm-verilog"
-commit: "c14e3f210f9fa180bc699fb9618964e352401fb7"
-url: "https://github.com/nmicic/int-llm-verilog/tree/c14e3f210f9fa180bc699fb9618964e352401fb7"
+commit: "55cfc6f24e0b4fbafa9a50e58d9c864861294169"
+url: "https://github.com/nmicic/int-llm-verilog/tree/55cfc6f24e0b4fbafa9a50e58d9c864861294169"
 license: Apache-2.0
 abstract: >-
-  This SystemVerilog implementation runs MicroGPT inference in Q16.48
-  arithmetic with uniform-F12 stored weights. RTL simulation reproduces
-  the C reference across 122 sampled positions. The repository records
-  place-and-route results for the iCE40UP5K and compares reduced-precision
-  ECP5 training state with the C reference after one and 32 optimizer steps
-  in simulation.
+  This SystemVerilog implementation runs MicroGPT inference with Q16.48
+  arithmetic and two-byte F12 weights. A physical ULX3S ECP5-12F at 25 MHz
+  reproduced all 417 reference bytes for 122 sampled positions in 8.019 seconds
+  from the run command to the result. Corrupt and malformed checkpoints also
+  produced their expected responses. Reduced-precision training matched the
+  quantized C reference after one and 32 optimizer steps in RTL simulation.
 keywords:
   - SystemVerilog
   - FPGA
